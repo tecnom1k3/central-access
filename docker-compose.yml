@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:latest
+    image: traefik:v3.0
     container_name: central-access-traefik
     restart: unless-stopped
     ports:
@@ -26,7 +26,6 @@ services:
       - --entrypoints.websecure.address=:443
       # Enable API and dashboard
       - --api.dashboard=true
-      - --api.insecure=true
       # Enable access logs
       - --accesslog=true
       # Enable metrics
@@ -36,7 +35,8 @@ services:
       - "traefik.enable=true"
       # Dashboard configuration
       - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOSTNAME:-traefik.localhost}`)"
-      - "traefik.http.routers.dashboard.entrypoints=web"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls=true"
       - "traefik.http.services.dashboard.loadbalancer.server.port=8080"
     networks:
       - traefik-network
