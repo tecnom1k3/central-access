@@ -1,0 +1,46 @@
+services:
+  traefik:
+    image: traefik:v3.0
+    container_name: central-access-traefik
+    restart: unless-stopped
+    ports:
+      # HTTP port
+      - "80:80"
+      # HTTPS port
+      - "443:443"
+      # Traefik dashboard port
+      - "8080:8080"
+    volumes:
+      # Docker socket for service discovery
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Traefik configuration directory
+      - ./traefik:/etc/traefik
+      # SSL certificates
+      - ./certs:/certs
+    command:
+      # Enable Docker provider
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      # Configure entrypoints
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      # Enable API and dashboard
+      - --api.dashboard=true
+      # Enable access logs
+      - --accesslog=true
+      # Enable metrics
+      - --metrics.prometheus=true
+    labels:
+      # Enable Traefik for this service
+      - "traefik.enable=true"
+      # Dashboard configuration
+      - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOSTNAME:-traefik.localhost}`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls=true"
+      - "traefik.http.services.dashboard.loadbalancer.server.port=8080"
+    networks:
+      - traefik-network
+
+networks:
+  traefik-network:
+    name: traefik-network
