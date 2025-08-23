@@ -35,7 +35,7 @@ services:
       # Enable Traefik for this service
       - "traefik.enable=true"
       # Dashboard configuration
-      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOSTNAME:-traefik.localhost}`)"
       - "traefik.http.routers.dashboard.entrypoints=web"
       - "traefik.http.services.dashboard.loadbalancer.server.port=8080"
     networks:
@@ -43,5 +43,4 @@ services:
 
 networks:
   traefik-network:
-    external: false
     name: traefik-network
