@@ -13,5 +13,12 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - name: Verify docker-compose.yml exists and is valid
+      run: |
+        if [ ! -f docker-compose.yml ]; then
+            echo "Error: 'docker-compose.yml' not found in the repository root. This workflow requires it."
+            exit 1
+        fi
+        docker compose config --quiet || { echo "Error: 'docker-compose.yml' is invalid or misconfigured."; exit 1; }
     - name: Build the Docker image
       run: docker compose build
